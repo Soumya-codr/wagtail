@@ -1791,6 +1791,30 @@ class TestPageFind(TestCase):
 
         self.assertEqual(content, {"message": "not found"})
 
+    @override_settings(WAGTAILAPI_BASE_URL="http://api.example.com/prefix/path")
+    def test_find_with_base_url_path_component(self):
+        """Test that find API preserves path component in WAGTAILAPI_BASE_URL."""
+        response = self.get_response(id=5)
+
+        # Should redirect to the detail URL with the path prefix preserved
+        self.assertRedirects(
+            response,
+            "http://api.example.com/prefix/path" + reverse("wagtailapi_v2:pages:detail", args=[5]),
+            fetch_redirect_response=False,
+        )
+
+    @override_settings(WAGTAILAPI_BASE_URL="http://api.example.com/prefix/path")
+    def test_find_by_html_path_with_base_url_path_component(self):
+        """Test that find API with html_path preserves path component in WAGTAILAPI_BASE_URL."""
+        response = self.get_response(html_path="/events-index/event-1/")
+
+        # Should redirect to the detail URL with the path prefix preserved
+        self.assertRedirects(
+            response,
+            "http://api.example.com/prefix/path" + reverse("wagtailapi_v2:pages:detail", args=[8]),
+            fetch_redirect_response=False,
+        )
+
 
 class TestPageDetailWithStreamField(TestCase):
     fixtures = ["test.json"]

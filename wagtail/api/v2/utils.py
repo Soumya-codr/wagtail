@@ -20,10 +20,16 @@ def get_base_url(request=None):
             base_url = site.root_url
 
     if base_url:
-        # We only want the scheme and netloc
+        # Parse the base URL and preserve the path component if present
         base_url_parsed = urlsplit(force_str(base_url))
-
-        return base_url_parsed.scheme + "://" + base_url_parsed.netloc
+        
+        # Build the base URL with scheme, netloc, and path
+        url = base_url_parsed.scheme + "://" + base_url_parsed.netloc
+        if base_url_parsed.path:
+            # Remove trailing slash from path to avoid double slashes later
+            url += base_url_parsed.path.rstrip('/')
+        
+        return url
 
 
 def get_full_url(request, path):

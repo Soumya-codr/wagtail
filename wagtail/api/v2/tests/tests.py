@@ -85,6 +85,16 @@ class TestGetBaseUrl(TestCase):
     def test_get_base_url_from_setting_object(self):
         self.assertEqual(get_base_url(), "https://www.example.com")
 
+    @override_settings(WAGTAILAPI_BASE_URL="https://api.example.com/foo/bar")
+    def test_get_base_url_with_path_component(self):
+        """Test that path component in WAGTAILAPI_BASE_URL is preserved."""
+        self.assertEqual(get_base_url(), "https://api.example.com/foo/bar")
+
+    @override_settings(WAGTAILAPI_BASE_URL="https://api.example.com/foo/bar/")
+    def test_get_base_url_with_path_component_trailing_slash(self):
+        """Test that trailing slash is removed to avoid double slashes in URLs."""
+        self.assertEqual(get_base_url(), "https://api.example.com/foo/bar")
+
 
 class TestParseFieldsParameter(TestCase):
     # GOOD STUFF
